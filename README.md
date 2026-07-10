@@ -90,7 +90,7 @@ Through out the implementation of CRUD based operations, there was a more determ
 
 **Takeaway** - Know when the situation deserves Server vs Client side operations.  Strike a balance between both!
 
-## Branch: 06-HTTP Methods
+## Branch: 06-HTTPMethods
 Looking closely at the CRUD operations, they actually perform HTTP POST methods.  In fact, only two HTTP methods are used: GET and POST, within the MVC application.  The other issue, although it might seem minor, is that each action has an associated GET and POST.  For example, Edit has a HTTP GET call to retrieve the form and then a HTTP POST to update the object.  This can be confusing when reviewing the code in each of the controllers.  So, this branch will deal with the following:
 1. Make use of the following HTTP methods
     - GET - Retrieving a specific entity
@@ -123,3 +123,15 @@ If I have lost you, the Anti-Forgery Token is a form field that needs to be sent
 
 **Takeaway** - When paving new ground, frustrations seem be around every corner.  Going old-school by [RTFM](https://en.wikipedia.org/wiki/RTFM) accompanied with patience really pays off.
 
+
+## Branch: 07-AccessToken
+Since many applications incorporate the use of some type of [Access Token](https://auth0.com/docs/secure/tokens/access-tokens), I find it appropriate to conclude this series of *Progressions/* branches with this topic.  A common Access Token, in web applications, is the [JSON Web Token (JWT)](https://www.jwt.io/introduction#what-is-json-web-token).  When a user is authenticated, the authentication server will generate a JWT token and pass it back to the client. Some web applications, like ones built with Angular/React, store the JWT within localStorage and will pass on the token to the web server with every request.  The token is passed to the web server as a [Bearer Token](https://apidog.com/articles/what-is-bearer-token/) in the [Authorization part of the Request Header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Authorization).  Depending upon the route/endpoint, the web server will validate the JWT against the authentication server.  If valid, the request will proceed to the requested route/endpoint to apply any authorization rules.  
+Although HTMX can pass a JWT to a web server via the Header Request, by means of configuration or custom Javascript, I choose to pass the JWT by using a cookie as described [here](https://htmx.org/essays/web-security-basics-with-htmx/).  The steps to accomplish this are the following:
+1. User authenticates and acquires a JWT access token.
+    - For this demonstration, a *fake* authentication endpoint is used to create a JWT.
+2. The client application will pass the token to the web server, via a specified endpoint.
+3. The web server will validate the access token and then issue a response, of which, will store it on the user's browser in the form of a cookie.
+4. Subsequent calls to the web server, the browser will automatically pass the JWT access token back to the server.
+5. A custom authentication middleware will pull the access token and validate it before allowing the request to continue to the endpoint.
+
+There are other factors to consider, such as Refresh tokens, are not addressed for this demonstration.
